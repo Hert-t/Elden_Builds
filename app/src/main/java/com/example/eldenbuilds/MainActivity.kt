@@ -125,7 +125,7 @@ fun Toolbar(){
                     context.startActivity(Intent.createChooser(intentEmail,
                         "Enviar correo con..."))
                 } catch (e: Exception) {
-                    Toast.makeText(context, "No hay aplicaciones de correo instaladas.",
+                    Toast.makeText(context, "No hay aplicaciones de correo instaladas."+ e,
                         Toast.LENGTH_SHORT).show()
                 }
             }) {
@@ -143,38 +143,3 @@ fun Toolbar(){
     )
 }
 
-@SuppressLint("UnrememberedAnimatable")
-@Composable
-fun SplashScreen(navController: NavController) {
-    val scale = Animatable(0f)
-
-    LaunchedEffect(key1 = true) {
-        // Animación de expansión
-        scale.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(
-                durationMillis = 1000
-            )
-        )
-        // Espera 1.5 segundos y navega a Main
-        delay(1500)
-        navController.navigate("main") {
-            popUpTo("splash") { inclusive = true }
-        }
-    }
-
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Image(
-            painter = painterResource(id = R.drawable.eldenbuildsimg),
-            contentDescription = "Logo Elden Builds",
-            modifier = Modifier
-                .graphicsLayer(
-                    scaleX = scale.value,
-                    scaleY = scale.value
-                )
-        )
-    }
-}
