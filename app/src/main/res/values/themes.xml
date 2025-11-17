@@ -2,4 +2,9 @@
 <resources>
 
     <style name="Theme.EldenBuilds" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.MyApp.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/golden</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/eldenbuildsimg</item>
+        <item name="postSplashScreenTheme">@style/Theme.EldenBuilds</item>
+    </style>
 </resources>

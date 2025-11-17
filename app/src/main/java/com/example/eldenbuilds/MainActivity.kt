@@ -73,7 +73,6 @@ fun App() {
 
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {
-    var contador by rememberSaveable { mutableIntStateOf(0) }
     LazyColumn(
         modifier = Modifier
             .padding(start = 20.dp, top = 75.dp, end = 20.dp, bottom = 8.dp),
