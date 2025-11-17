@@ -13,39 +13,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MailOutline
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import com.example.eldenbuilds.ui.theme.EldenBuildsTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.painterResource
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import kotlinx.coroutines.delay
-
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,20 +29,22 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             EldenBuildsTheme {
-                App();
+                App()
             }
         }
     }
 }
 
-@Composable
+@OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
-@Preview
+@Composable
 fun App() {
-    EldenBuildsTheme {
-        Scaffold(
-            topBar = { com.example.eldenbuilds.Toolbar() },
-            content = { com.example.eldenbuilds.Greeting("Android", Modifier.padding(16.dp)) }
+    Scaffold(
+        topBar = { Toolbar() }
+    ) { paddingValues ->
+        Greeting(
+            name = "Android",
+            modifier = Modifier.padding(paddingValues)
         )
     }
 }
@@ -74,61 +52,72 @@ fun App() {
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {
     LazyColumn(
-        modifier = Modifier
-            .padding(start = 20.dp, top = 75.dp, end = 20.dp, bottom = 8.dp),
+        modifier = modifier.padding(16.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
-    ) {item {
-        Text("Temática")
-        Text("Aplicación que es una red social para un juego")
-        Text("\nDescripción")
-        Text("Es una aplicación la cual pones tu build del elden ring (Armas y stadisticas) y " +
-                "en base a ello da una puntuación para saber si tiene sentido la build. Tambien la " +
-                "app publica tu build al publico para que la gente pueda verla y comentar como " +
-                "mejorarla")
-        Text("\nVersión de la app")
-        Text("Elden Builds 0.1")
-    }
+    ) {
+        item {
+            Text("Temática")
+            Text("Aplicación que es una red social para un juego")
+            Text("\nDescripción")
+            Text(
+                "Es una aplicación la cual pones tu build del elden ring (Armas y estadisticas) " +
+                        "y en base a ello da una puntuación para saber si tiene sentido la build. " +
+                        "También la app publica tu build al público para que la gente pueda verla " +
+                        "y comentar cómo mejorarla."
+            )
+            Text("\nVersión de la app")
+            Text("Elden Builds 0.1")
+        }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Toolbar(){
-    val context = LocalContext.current  // <- Context necesario
+fun Toolbar() {
+    val context = LocalContext.current
 
     TopAppBar(
         title = { Text("Elden Builds", color = colorResource(id = R.color.golden)) },
         actions = {
-            IconButton(onClick = {
-                val destinatario = arrayOf("correo@ejemplo.com")
+            IconButton(
+                onClick = {
+                    val destinatario = arrayOf("correo@ejemplo.com")
 
-                val intentEmail = Intent(Intent.ACTION_SEND).apply {
-                    type = "message/rfc822"
-                    putExtra(Intent.EXTRA_EMAIL, destinatario)
-                    putExtra(Intent.EXTRA_SUBJECT, "Información sobre la Aplicación")
-                    putExtra(
-                        Intent.EXTRA_TEXT,
-                        """
-                        ¡Hola!
+                    val intentEmail = Intent(Intent.ACTION_SEND).apply {
+                        type = "message/rfc822"
+                        putExtra(Intent.EXTRA_EMAIL, destinatario)
+                        putExtra(Intent.EXTRA_SUBJECT, "Información sobre la Aplicación")
+                        putExtra(
+                            Intent.EXTRA_TEXT,
+                            """
+                                ¡Hola!
 
-                        Gracias por usar Elden Builds la app de ranking de builds mas confiable
-                        y por participar en nuestra comunidad
-                        
+                                Gracias por usar Elden Builds, la app de ranking de builds más confiable 
+                                y por participar en nuestra comunidad.
 
-                        Saludos,
-                        El equipo de desarrollo.
-                        """.trimIndent()
-                    )
+                                Saludos,
+                                El equipo de desarrollo.
+                            """.trimIndent()
+                        )
+                    }
+
+                    try {
+                        context.startActivity(
+                            Intent.createChooser(
+                                intentEmail,
+                                "Enviar correo con..."
+                            )
+                        )
+                    } catch (e: Exception) {
+                        Toast.makeText(
+                            context,
+                            "No hay aplicaciones de correo instaladas.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
-                try {
-                    context.startActivity(Intent.createChooser(intentEmail,
-                        "Enviar correo con..."))
-                } catch (e: Exception) {
-                    Toast.makeText(context, "No hay aplicaciones de correo instaladas."+ e,
-                        Toast.LENGTH_SHORT).show()
-                }
-            }) {
+            ) {
                 Icon(
                     imageVector = Icons.Outlined.MailOutline,
                     contentDescription = "Enviar correo",
@@ -143,3 +132,10 @@ fun Toolbar(){
     )
 }
 
+@Preview(showBackground = true)
+@Composable
+fun PreviewApp() {
+    EldenBuildsTheme {
+        App()
+    }
+}
