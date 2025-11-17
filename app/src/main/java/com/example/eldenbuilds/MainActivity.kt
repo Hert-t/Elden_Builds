@@ -178,13 +178,3 @@ fun SplashScreen(navController: NavController) {
         )
     }
 }
-
-@Composable
-fun AppNavigation() {
-    val navController = rememberNavController()
-
-    NavHost(navController = navController, startDestination = "splash") {
-        composable("splash") { SplashScreen(navController) }
-        composable("main") { App() } // Tu Composable principal
-    }
-}
