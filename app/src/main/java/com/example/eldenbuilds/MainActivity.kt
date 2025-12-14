@@ -1,27 +1,37 @@
 package com.example.eldenbuilds
 
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.MailOutline
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.eldenbuilds.navigation.AboutScreen
+import com.example.eldenbuilds.navigation.DetailItemScreenCompact
+import com.example.eldenbuilds.navigation.ElemListScreen
+import com.example.eldenbuilds.navigation.FavListScreen
+import com.example.eldenbuilds.navigation.ProfileScreen
+import com.example.eldenbuilds.navigation.Screen
 import com.example.eldenbuilds.ui.theme.EldenBuildsTheme
+import com.example.eldenbuilds.ui.utils.ScreenSize
+import com.example.eldenbuilds.ui.utils.calculateCurrentScreenSize
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,91 +49,65 @@ class MainActivity : ComponentActivity() {
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun App() {
-    Scaffold(
-        topBar = { Toolbar() }
-    ) { paddingValues ->
-        Greeting(
-            name = "Android",
-            modifier = Modifier.padding(paddingValues)
-        )
-    }
-}
+    val activity = LocalContext.current as ComponentActivity
+    val screenSize = calculateCurrentScreenSize(activity)
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    LazyColumn(
-        modifier = modifier.padding(16.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+    val navController = rememberNavController()
+    val builds = remember { sampleBuilds }
+
+    // 2. NAVHOST CONDICIONAL
+    NavHost(
+        navController = navController,
+        startDestination = Screen.ElemList.route
     ) {
-        item {
-            Text("Temática")
-            Text("Aplicación que es una red social para un juego")
-            Text("\nDescripción")
-            Text(
-                "Es una aplicación la cual pones tu build del elden ring (Armas y estadisticas) " +
-                        "y en base a ello da una puntuación para saber si tiene sentido la build. " +
-                        "También la app publica tu build al público para que la gente pueda verla " +
-                        "y comentar cómo mejorarla."
-            )
-            Text("\nVersión de la app")
-            Text("Elden Builds 0.1")
+        composable(Screen.ElemList.route) {
+            ElemListScreen(navController, builds, screenSize)
         }
+        if (screenSize == ScreenSize.COMPACT) {
+            composable(
+                route = Screen.DetailItem.route,
+                arguments = listOf(navArgument("buildId") { type = NavType.IntType })
+            ) { backStackEntry ->
+                val buildId = backStackEntry.arguments?.getInt("buildId") ?: return@composable
+                DetailItemScreenCompact(buildId, navController, builds)
+            }
+        }
+
+        // ... (Aquí van el resto de rutas simples como FavList, Profile, About)
+        composable(Screen.FavList.route) { FavListScreen(navController, builds) }
+        composable(Screen.Profile.route) { ProfileScreen(navController) }
+        composable(Screen.About.route) { AboutScreen(navController) }
     }
 }
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Toolbar() {
+fun Toolbar(navController: NavController, title: String) {
     val context = LocalContext.current
+    val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
 
     TopAppBar(
-        title = { Text("Elden Builds", color = colorResource(id = R.color.golden)) },
-        actions = {
-            IconButton(
-                onClick = {
-                    val destinatario = arrayOf("correo@ejemplo.com")
+        title = { Text(title, color = colorResource(id = R.color.golden)) },
+        navigationIcon = {
 
-                    val intentEmail = Intent(Intent.ACTION_SEND).apply {
-                        type = "message/rfc822"
-                        putExtra(Intent.EXTRA_EMAIL, destinatario)
-                        putExtra(Intent.EXTRA_SUBJECT, "Información sobre la Aplicación")
-                        putExtra(
-                            Intent.EXTRA_TEXT,
-                            """
-                                ¡Hola!
-
-                                Gracias por usar Elden Builds, la app de ranking de builds más confiable 
-                                y por participar en nuestra comunidad.
-
-                                Saludos,
-                                El equipo de desarrollo.
-                            """.trimIndent()
-                        )
-                    }
-
-                    try {
-                        context.startActivity(
-                            Intent.createChooser(
-                                intentEmail,
-                                "Enviar correo con..."
-                            )
-                        )
-                    } catch (e: Exception) {
-                        Toast.makeText(
-                            context,
-                            "No hay aplicaciones de correo instaladas.",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
+            if (currentRoute != Screen.ElemList.route) {
+                IconButton(onClick = { navController.popBackStack() }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Volver",
+                        tint = colorResource(id = R.color.golden)
+                    )
                 }
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.MailOutline,
-                    contentDescription = "Enviar correo",
-                    tint = colorResource(id = R.color.golden),
-                    modifier = Modifier.size(50.dp)
-                )
+            }
+        },
+        actions = {
+            IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
+                Icon(Icons.Filled.AccountCircle, "Perfil", tint = colorResource(id = R.color.golden))
+            }
+            IconButton(onClick = { navController.navigate(Screen.FavList.route) }) {
+                Icon(Icons.Filled.Star, "Favoritos", tint = colorResource(id = R.color.golden))
+            }
+            IconButton(onClick = { navController.navigate(Screen.About.route) }) {
+                Icon(Icons.Filled.Info, "Acerca de", tint = colorResource(id = R.color.golden))
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
