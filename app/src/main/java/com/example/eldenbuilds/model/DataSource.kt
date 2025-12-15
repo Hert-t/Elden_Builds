@@ -1,5 +1,6 @@
-package com.example.eldenbuilds
+package com.example.eldenbuilds.model
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 
 data class Build(
     val id: Int,
@@ -10,6 +11,7 @@ data class Build(
     val mainStat: String,
     var isFavorite: Boolean = false,
     val comments: MutableList<Comment> = mutableStateListOf()
+
 )
 
 
@@ -21,7 +23,7 @@ data class Comment(
 )
 
 
-val sampleBuilds = mutableStateListOf(
+val sampleBuilds: SnapshotStateList<Build> = mutableStateListOf(
     Build(
         id = 1,
         name = "Magia Glintstone",

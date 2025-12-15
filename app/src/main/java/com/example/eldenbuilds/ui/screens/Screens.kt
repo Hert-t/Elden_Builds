@@ -1,4 +1,4 @@
-package com.example.eldenbuilds.navigation
+package com.example.eldenbuilds.ui.screens
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.border
@@ -29,7 +29,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -42,9 +41,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,18 +55,18 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.eldenbuilds.EpicActionButton
+import com.example.eldenbuilds.ui.components.EpicActionButton
 import com.example.eldenbuilds.R
 import com.example.eldenbuilds.Toolbar
-import com.example.eldenbuilds.AppState
-import com.example.eldenbuilds.Build
-import com.example.eldenbuilds.Comment
-import com.example.eldenbuilds.sampleBuilds
+import com.example.eldenbuilds.model.AppState
+import com.example.eldenbuilds.model.Build
+import com.example.eldenbuilds.ui.components.BuildItemCardMaster
+import com.example.eldenbuilds.model.Comment
 import com.example.eldenbuilds.ui.theme.BloodRed
 import com.example.eldenbuilds.ui.theme.RuneBlue
 import com.example.eldenbuilds.ui.utils.ScreenSize
 import java.text.SimpleDateFormat
-
+import java.util.Date
 sealed class Screen(val route: String) {
     data object ElemList : Screen("elem_list")
     data object DetailItem : Screen("detail_item/{buildId}") {
@@ -77,28 +79,51 @@ sealed class Screen(val route: String) {
     data object Profile : Screen("profile")
     data object About : Screen("about")
 }
-
-private val INITIAL_BUILD_ID = sampleBuilds.first().id
-
 @Composable
 fun ElemListScreen(
     navController: NavController,
     builds: SnapshotStateList<Build>,
     screenSize: ScreenSize
 ) {
-    val selectedIdState = rememberSaveable { mutableStateOf(sampleBuilds.first().id) }
+    val initialId = builds.firstOrNull()?.id ?: 0
+    val selectedIdState = rememberSaveable { mutableIntStateOf(initialId) }
+    if (builds.isEmpty() && screenSize != ScreenSize.COMPACT) {
+        Scaffold(topBar = { ToolbarMasterDetail("Elden Builds") }) { padding ->
+            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("No hay Builds disponibles.")
+            }
+        }
+        return
+    }
 
     if (screenSize == ScreenSize.COMPACT) {
-
         ElemListScreenCompact(navController, builds)
-
     } else {
-
         ElemListScreenMasterDetail(
             builds = builds,
-            selectedBuildId = selectedIdState.value,
-            onBuildSelected = { buildId -> selectedIdState.value = buildId }
+            selectedBuildId = selectedIdState.intValue,
+            onBuildSelected = { buildId -> selectedIdState.intValue = buildId }
         )
+    }
+}
+@Composable
+fun ElemListScreenCompact(
+    navController: NavController,
+    builds: SnapshotStateList<Build>
+) {
+    Scaffold(topBar = { Toolbar(navController, "Lista de Builds") }) { padding ->
+        LazyColumn(
+            modifier = Modifier.padding(padding).padding(horizontal = 8.dp),
+            contentPadding = PaddingValues(top = 8.dp)
+        ) {
+            items(builds) { build ->
+                BuildItemCard(
+                    build = build,
+                    onClick = { navController.navigate(Screen.DetailItem.createRoute(build.id)) },
+                    onFavoriteToggle = { build.isFavorite = !build.isFavorite }
+                )
+            }
+        }
     }
 }
 @Composable
@@ -107,12 +132,10 @@ fun ElemListScreenMasterDetail(
     selectedBuildId: Int,
     onBuildSelected: (Int) -> Unit
 ) {
-    val buildDetail = builds.find { it.id == selectedBuildId } ?: builds.first()
+    val buildDetail = builds.find { it.id == selectedBuildId } ?: builds.firstOrNull()
 
     Scaffold(topBar = { ToolbarMasterDetail("Elden Builds") }) { padding ->
         Row(modifier = Modifier.padding(padding).fillMaxSize()) {
-
-            // PANEL MAESTRO (Lista - 40% del ancho)
             LazyColumn(
                 modifier = Modifier
                     .weight(0.4f)
@@ -130,36 +153,24 @@ fun ElemListScreenMasterDetail(
                 }
             }
 
-            // PANEL DETALLE (70% del ancho)
             Column(
                 modifier = Modifier
                     .weight(0.6f)
                     .fillMaxHeight()
                     .padding(horizontal = 16.dp)
             ) {
-                // El contenido del detalle (DetailItemScreen) se integra directamente aquí
-                DetailItemContent(build = buildDetail, isMasterDetail = true)
-            }
-        }
-    }
-}
 
-@Composable
-fun ElemListScreenCompact(
-    navController: NavController,
-    builds: SnapshotStateList<Build>
-) {
-    Scaffold(topBar = { Toolbar(navController, "Lista de Builds") }) { padding ->
-        LazyColumn(
-            modifier = Modifier.padding(padding).padding(horizontal = 8.dp),
-            contentPadding = PaddingValues(top = 8.dp)
-        ) {
-            items(builds) { build ->
-                BuildItemCard(
-                    build = build,
-                    onClick = { navController.navigate(Screen.DetailItem.createRoute(build.id)) },
-                    onFavoriteToggle = { build.isFavorite = !build.isFavorite }
-                )
+                if (buildDetail != null) {
+                    DetailItemContent(
+                        build = buildDetail,
+                        isMasterDetail = true,
+                        onFavoriteToggle = { buildDetail.isFavorite = !buildDetail.isFavorite }
+                    )
+                } else {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Selecciona una Build de la lista.")
+                    }
+                }
             }
         }
     }
@@ -204,26 +215,6 @@ fun BuildItemCard(
         }
     }
 }
-
-@Composable
-fun BuildItemCardMaster(
-    build: Build,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    onFavoriteToggle: () -> Unit
-) {
-    val cardColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
-            .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = cardColor),
-        elevation = CardDefaults.cardElevation(if (isSelected) 4.dp else 1.dp)
-    ) {
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ToolbarMasterDetail(title: String) {
@@ -236,58 +227,89 @@ fun ToolbarMasterDetail(title: String) {
         )
     )
 }
-
 @Composable
 fun DetailItemScreenCompact(
     buildId: Int,
     navController: NavController,
     builds: SnapshotStateList<Build>
 ) {
-    val build = builds.find { it.id == buildId } ?: return
+    val build = builds.find { it.id == buildId }
+
+    if (build == null) {
+        Scaffold(topBar = { Toolbar(navController, "Error") }) { padding ->
+            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("Build no encontrada o eliminada.", color = MaterialTheme.colorScheme.error)
+            }
+        }
+        return
+    }
 
     Scaffold(topBar = { Toolbar(navController, build.name) }) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            DetailItemContent(build = build, isMasterDetail = false)
+            DetailItemContent(
+                build = build,
+                isMasterDetail = false,
+                onFavoriteToggle = { build.isFavorite = !build.isFavorite }
+            )
         }
     }
 }
 @Composable
-fun DetailItemContent(build: Build, isMasterDetail: Boolean) {
+fun DetailItemContent(build: Build, isMasterDetail: Boolean, onFavoriteToggle: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = if (isMasterDetail) 0.dp else 16.dp)
+            .padding(16.dp)
+            .padding(top = if (isMasterDetail) 0.dp else 0.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        Text(
-            text = build.name,
-            style = MaterialTheme.typography.headlineMedium.copy(
-                fontSize = if (isMasterDetail) 28.sp else 32.sp
-            ),
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
+        if (!isMasterDetail) {
+            Text(
+                text = build.name,
+                style = MaterialTheme.typography.headlineMedium.copy(fontSize = 32.sp),
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+        }
 
         Text(
             text = "Puntuación de Sensatez: ${build.score}/100",
             style = MaterialTheme.typography.titleLarge,
-            color = if (build.score >= 80) RuneBlue else MaterialTheme.colorScheme.error,
-            modifier = Modifier.padding(bottom = 8.dp)
+            color = if (build.score >= 80) RuneBlue else BloodRed,
+            modifier = Modifier.padding(bottom = 16.dp)
         )
 
-        // ... (Resto de los datos detallados: Arma, Stat, Descripción) ...
+        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+        Text(
+            text = "Arma Principal: ${build.mainWeapon}",
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Text(
+            text = "Estadística Principal: ${build.mainStat}",
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = "Descripción de la Build:",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(bottom = 4.dp)
+        )
+        Text(
+            text = build.description,
+            style = MaterialTheme.typography.bodyMedium
+        )
 
         Spacer(modifier = Modifier.height(24.dp))
-
-        // Botón de Favoritos (más discreto en modo detalle si la lista está visible)
         EpicActionButton(
             text = if (build.isFavorite) "ELIMINAR DE FAVORITOS" else "AÑADIR A FAVORITOS",
-            onClick = { build.isFavorite = !build.isFavorite },
-            modifier = Modifier.height(48.dp) // Un poco más pequeño
+            onClick = onFavoriteToggle,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
         )
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }
-
 @Composable
 fun FavListScreen(
     navController: NavController,
@@ -309,19 +331,16 @@ fun FavListScreen(
                 contentPadding = PaddingValues(top = 8.dp)
             ) {
                 items(favoriteBuilds) { build ->
-                    // Tarjeta de favorito con botón de eliminar
                     FavoriteItemCard(
                         build = build,
                         onClick = { navController.navigate(Screen.DetailFav.createRoute(build.id)) },
-                        onRemoveFavorite = { build.isFavorite = false }
+                        onRemoveFavorite = { build.isFavorite = false } // Acción de eliminar
                     )
                 }
             }
         }
     }
 }
-
-// Componente de tarjeta de favorito
 @Composable
 fun FavoriteItemCard(
     build: Build,
@@ -333,7 +352,7 @@ fun FavoriteItemCard(
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.1f)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         elevation = CardDefaults.cardElevation(2.dp)
     ) {
         Row(
@@ -356,7 +375,7 @@ fun FavoriteItemCard(
                 Icon(
                     imageVector = Icons.Filled.Delete,
                     contentDescription = "Eliminar de Favoritos",
-                    tint = BloodRed // Usamos el color personalizado para acción de eliminar
+                    tint = BloodRed
                 )
             }
         }
@@ -370,10 +389,14 @@ fun DetailFavScreen(
     builds: SnapshotStateList<Build>
 ) {
     val build = builds.find { it.id == buildId }
-    val showDialog = remember { mutableStateOf(false) }
+    var showDialog by remember { mutableStateOf(false) }
 
     if (build == null) {
-        Text("Build no encontrada", modifier = Modifier.padding(16.dp))
+        Scaffold(topBar = { Toolbar(navController, "Error") }) { padding ->
+            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("Build favorita no encontrada.", color = MaterialTheme.colorScheme.error)
+            }
+        }
         return
     }
 
@@ -383,9 +406,8 @@ fun DetailFavScreen(
             FloatingActionButton(
                 onClick = {
                     if (AppState.isLoggedIn) {
-                        showDialog.value = true
+                        showDialog = true
                     } else {
-                        // En un entorno real, usar Toast o Snackbar para avisar
                         navController.navigate(Screen.Profile.route)
                     }
                 },
@@ -395,18 +417,20 @@ fun DetailFavScreen(
             }
         }
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).padding(16.dp)) {
-            // Sección de Detalles de la Build (similar a DetailItemScreen)
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .padding(horizontal = 16.dp)
+                .fillMaxSize()
+        ) {
             Text(
                 text = "Puntuación: ${build.score}/100",
                 style = MaterialTheme.typography.headlineSmall,
                 color = RuneBlue,
-                modifier = Modifier.padding(bottom = 16.dp)
+                modifier = Modifier.padding(top = 16.dp, bottom = 16.dp)
             )
             Text("Comentarios (${build.comments.size})", style = MaterialTheme.typography.titleMedium)
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-
-            // Lista de Comentarios
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 items(build.comments) { comment ->
                     CommentItem(comment)
@@ -415,12 +439,18 @@ fun DetailFavScreen(
         }
     }
 
-    if (showDialog.value) {
+    if (showDialog) {
         CommentDialog(
-            onDismiss = { showDialog.value = false },
-            onConfirm = { newComment ->
+            onDismiss = { showDialog = false },
+            onConfirm = { commentContent ->
+                val newComment = Comment(
+                    id = (0..99999).random(),
+                    userId = AppState.userName,
+                    content = commentContent,
+                    timestamp = Date().time
+                )
                 build.comments.add(newComment)
-                showDialog.value = false
+                showDialog = false
             }
         )
     }
@@ -429,64 +459,78 @@ fun DetailFavScreen(
 @SuppressLint("SimpleDateFormat")
 @Composable
 fun CommentItem(comment: Comment) {
-    Column(modifier = Modifier.padding(vertical = 4.dp)) {
-        Text(
-            text = comment.userId,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Text(text = comment.content, style = MaterialTheme.typography.bodySmall)
-        Text(
-            text = SimpleDateFormat("dd/MM/yy").format(comment.timestamp).toString(),
-            style = MaterialTheme.typography.labelSmall,
-            color = Color.Gray
-        )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = comment.userId,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = SimpleDateFormat("dd/MM/yy").format(comment.timestamp), // Se eliminó .toString()
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.Gray
+            )
+        }
+        Text(text = comment.content, style = MaterialTheme.typography.bodyMedium)
+        HorizontalDivider(modifier = Modifier.padding(top = 8.dp))
     }
 }
 
-// Implementación mínima del diálogo de comentario
 @Composable
-fun CommentDialog(onDismiss: () -> Unit, onConfirm: (Comment) -> Unit) {
-    val commentText = remember { mutableStateOf("") }
+fun CommentDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+    var commentText by remember { mutableStateOf("") }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Añadir Comentario") },
         text = {
             OutlinedTextField(
-                value = commentText.value,
-                onValueChange = { commentText.value = it },
-                label = { Text("Tu comentario") }
+                value = commentText,
+                onValueChange = { commentText = it },
+                label = { Text("Tu comentario") },
+                maxLines = 4,
+                modifier = Modifier
+                    .height(120.dp)
+                    .fillMaxWidth()
             )
         },
         confirmButton = {
             Button(
                 onClick = {
-                    val newComment = Comment(
-                        id = (0..99999).random(),
-                        userId = AppState.userName,
-                        content = commentText.value
-                    )
-                    onConfirm(newComment)
+                    onConfirm(commentText)
                 },
-                enabled = commentText.value.isNotBlank()
+                enabled = commentText.isNotBlank()
             ) {
                 Text("Publicar")
+            }
+        },
+        dismissButton = {
+            Button(onClick = onDismiss) {
+                Text("Cancelar")
             }
         }
     )
 }
-
 @Composable
 fun ProfileScreen(navController: NavController) {
-    val isLoggedIn = remember { mutableStateOf(AppState.isLoggedIn) }
-    val userName = remember { mutableStateOf(AppState.userName) }
+    var isLoggedIn by remember { mutableStateOf(AppState.isLoggedIn) }
+    var userName by remember { mutableStateOf(AppState.userName) }
 
     Scaffold(topBar = { Toolbar(navController, "Mi Perfil") }) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
                 .padding(32.dp)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
@@ -498,22 +542,23 @@ fun ProfileScreen(navController: NavController) {
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = if (isLoggedIn.value) userName.value else "Inicia Sesión para Comentar",
+                text = if (isLoggedIn) userName else "Inicia Sesión para Comentar",
                 style = MaterialTheme.typography.headlineMedium
             )
             Spacer(modifier = Modifier.height(32.dp))
 
             EpicActionButton(
-                text = if (isLoggedIn.value) "CERRAR SESIÓN" else "INICIAR SESIÓN",
+                text = if (isLoggedIn) "CERRAR SESIÓN" else "INICIAR SESIÓN",
                 onClick = {
-                    isLoggedIn.value = !isLoggedIn.value
-                    if (isLoggedIn.value) {
-                        userName.value = "Tarnished_Pro" // Simulación de login
+                    if (isLoggedIn) {
+                        isLoggedIn = false
+                        userName = "Invasor Anónimo"
                     } else {
-                        userName.value = "Invasor Anónimo"
+                        isLoggedIn = true
+                        userName = "Tarnished_Pro"
                     }
-                    AppState.isLoggedIn = isLoggedIn.value
-                    AppState.userName = userName.value
+                    AppState.isLoggedIn = isLoggedIn
+                    AppState.userName = userName
                 }
             )
         }
@@ -523,7 +568,6 @@ fun ProfileScreen(navController: NavController) {
 @Composable
 fun AboutScreen(navController: NavController) {
     Scaffold(topBar = { Toolbar(navController, "Acerca de Elden Builds") }) { padding ->
-        // Este contenido ya lo tienes en tu función Greeting, se reubica aquí.
         LazyColumn(
             modifier = Modifier.padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -531,7 +575,7 @@ fun AboutScreen(navController: NavController) {
             item {
                 Text("Temática", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "Aplicación que es una red social para un juego",
+                    "Aplicación que es una red social para builds del juego Elden Ring.",
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
@@ -539,18 +583,16 @@ fun AboutScreen(navController: NavController) {
             item {
                 Text("Descripción", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "Es una aplicación la cual pones tu build del elden ring (Armas y estadísticas) y en base a ello da una puntuación para saber si tiene sentido la build. También la app publica tu build al público para que la gente pueda verla y comentar cómo mejorarla.",
+                    "Es una aplicación en la cual puedes publicar tu Build (armas y estadísticas). La aplicación calcula una 'Puntuación de Sensatez' y la publica para que otros usuarios puedan comentarla y sugerir mejoras.",
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
-            item { Divider() }
+            item { HorizontalDivider() }
             item {
-                Text("Versión de la app", style = MaterialTheme.typography.titleLarge)
-                Text("Elden Builds 0.1", style = MaterialTheme.typography.bodyLarge)
+                Text("Versión de la App", style = MaterialTheme.typography.titleLarge)
+                Text("Elden Builds 1.0 (Compose)", style = MaterialTheme.typography.bodyLarge)
             }
             item { Spacer(modifier = Modifier.height(16.dp)) }
-            item {
-            }
         }
     }
 }

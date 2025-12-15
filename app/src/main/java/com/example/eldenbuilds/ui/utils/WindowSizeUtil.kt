@@ -7,9 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 
 enum class ScreenSize {
-    COMPACT, // Móvil en vertical
-    MEDIUM,  // Móvil grande o tablet en vertical
-    EXPANDED // Tablet en horizontal o escritorio
+    COMPACT,
+    MEDIUM,
+    EXPANDED
 }
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
