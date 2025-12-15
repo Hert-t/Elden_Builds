@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,21 +22,25 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.eldenbuilds.model.Build
+import com.example.eldenbuilds.model.sampleBuilds
+import com.example.eldenbuilds.ui.screens.About
 import com.example.eldenbuilds.ui.screens.AboutScreen
+import com.example.eldenbuilds.ui.screens.DetailFav
 import com.example.eldenbuilds.ui.screens.DetailFavScreen
+import com.example.eldenbuilds.ui.screens.DetailItem
 import com.example.eldenbuilds.ui.screens.DetailItemScreenCompact
+import com.example.eldenbuilds.ui.screens.ElemList
 import com.example.eldenbuilds.ui.screens.ElemListScreen
+import com.example.eldenbuilds.ui.screens.FavList
 import com.example.eldenbuilds.ui.screens.FavListScreen
+import com.example.eldenbuilds.ui.screens.Profile
 import com.example.eldenbuilds.ui.screens.ProfileScreen
-import com.example.eldenbuilds.ui.screens.Screen
 import com.example.eldenbuilds.ui.theme.EldenBuildsTheme
 import com.example.eldenbuilds.ui.utils.ScreenSize
 import com.example.eldenbuilds.ui.utils.calculateCurrentScreenSize
-import androidx.navigation.compose.rememberNavController
-import androidx.compose.runtime.snapshots.SnapshotStateList
-import com.example.eldenbuilds.model.Build
-import com.example.eldenbuilds.model.sampleBuilds
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,30 +66,33 @@ fun App() {
 
     NavHost(
         navController = navController,
-        startDestination = Screen.ElemList.route
+        startDestination = ElemList.route
     ) {
-        composable(Screen.ElemList.route) {
+        composable(ElemList.route) {
             ElemListScreen(navController, builds, screenSize)
         }
         if (screenSize == ScreenSize.COMPACT) {
+
             composable(
-                route = Screen.DetailItem.route,
+                route = DetailItem.route,
                 arguments = listOf(navArgument("buildId") { type = NavType.IntType })
             ) { backStackEntry ->
                 val buildId = backStackEntry.arguments?.getInt("buildId") ?: return@composable
                 DetailItemScreenCompact(buildId, navController, builds)
             }
             composable(
-                route = Screen.DetailFav.route,
+                route = DetailFav.route,
                 arguments = listOf(navArgument("buildId") { type = NavType.IntType })
             ) { backStackEntry ->
                 val buildId = backStackEntry.arguments?.getInt("buildId") ?: return@composable
                 DetailFavScreen(buildId, navController, builds)
             }
         }
-        composable(Screen.FavList.route) { FavListScreen(navController, builds) }
-        composable(Screen.Profile.route) { ProfileScreen(navController) }
-        composable(Screen.About.route) { AboutScreen(navController) }
+
+        // Otras pantallas
+        composable(FavList.route) { FavListScreen(navController, builds) }
+        composable(Profile.route) { ProfileScreen(navController) }
+        composable(About.route) { AboutScreen(navController) }
     }
 }
 
@@ -96,7 +104,7 @@ fun Toolbar(navController: NavController, title: String) {
     TopAppBar(
         title = { Text(title, color = colorResource(id = R.color.golden)) },
         navigationIcon = {
-            if (currentRoute != Screen.ElemList.route) {
+            if (currentRoute != ElemList.route) {
                 IconButton(onClick = { navController.popBackStack() }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -109,19 +117,19 @@ fun Toolbar(navController: NavController, title: String) {
         actions = {
             val navigateAction: (String) -> Unit = { route ->
                 navController.navigate(route) {
-                    popUpTo(Screen.ElemList.route) { saveState = true }
+                    popUpTo(ElemList.route) { saveState = true }
                     launchSingleTop = true
                     restoreState = true
                 }
             }
 
-            IconButton(onClick = { navigateAction(Screen.Profile.route) }) {
+            IconButton(onClick = { navigateAction(Profile.route) }) {
                 Icon(Icons.Filled.AccountCircle, "Perfil", tint = colorResource(id = R.color.golden))
             }
-            IconButton(onClick = { navigateAction(Screen.FavList.route) }) {
+            IconButton(onClick = { navigateAction(FavList.route) }) {
                 Icon(Icons.Filled.Star, "Favoritos", tint = colorResource(id = R.color.golden))
             }
-            IconButton(onClick = { navigateAction(Screen.About.route) }) {
+            IconButton(onClick = { navigateAction(About.route) }) {
                 Icon(Icons.Filled.Info, "Acerca de", tint = colorResource(id = R.color.golden))
             }
         },
