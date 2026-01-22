@@ -6,10 +6,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +34,10 @@ fun FavListScreen(
 ) {
     val favoriteBuilds = builds.filter { it.isFavorite }
 
+    // Estados para controlar el diálogo de confirmación
+    var showDialog by remember { mutableStateOf(false) }
+    var buildToRemove by remember { mutableStateOf<Build?>(null) }
+
     Scaffold(topBar = { Toolbar(navController, "Mis Builds Favoritas") }) { padding ->
         if (favoriteBuilds.isEmpty()) {
             Box(
@@ -45,10 +55,51 @@ fun FavListScreen(
                     FavoriteItemCard(
                         build = build,
                         onClick = { navController.navigate(DetailFav.createRoute(build.id)) },
-                        onRemoveFavorite = { build.isFavorite = false } // Acción de eliminar
+                        onRemoveFavorite = {
+                            // Al pulsar, guardamos la build y mostramos el diálogo
+                            buildToRemove = build
+                            showDialog = true
+                        }
                     )
                 }
             }
         }
     }
+
+    // Muestra el diálogo si showDialog es true
+    if (showDialog) {
+        ConfirmationDialog(
+            onConfirm = {
+                buildToRemove?.let { it.isFavorite = false }
+                showDialog = false
+                buildToRemove = null
+            },
+            onDismiss = {
+                showDialog = false
+                buildToRemove = null
+            }
+        )
+    }
+}
+
+@Composable
+private fun ConfirmationDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Eliminar favorito") },
+        text = { Text("¿Estás seguro de que quieres eliminar esta build de tus favoritos?") },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text("Aceptar")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancelar")
+            }
+        }
+    )
 }
