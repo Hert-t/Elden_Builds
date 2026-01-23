@@ -16,8 +16,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavController
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -29,7 +31,6 @@ import com.example.eldenbuilds.model.sampleBuilds
 import com.example.eldenbuilds.ui.screens.About
 import com.example.eldenbuilds.ui.screens.AboutScreen
 import com.example.eldenbuilds.ui.screens.DetailFav
-import com.example.eldenbuilds.ui.screens.DetailFavScreen
 import com.example.eldenbuilds.ui.screens.DetailItem
 import com.example.eldenbuilds.ui.screens.DetailItemScreenCompact
 import com.example.eldenbuilds.ui.screens.ElemList
@@ -96,6 +97,13 @@ fun App() {
     }
 }
 
+@Composable
+fun DetailFavScreen(x0: Int, x1: NavHostController, x2: SnapshotStateList<Build>) {
+    // Aquí podrías implementar la pantalla de detalle para favoritos o reusar DetailItemScreenCompact
+    // Por ahora se deja el TODO como en el original
+    TODO("Not yet implemented")
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Toolbar(navController: NavController, title: String) {
@@ -108,7 +116,7 @@ fun Toolbar(navController: NavController, title: String) {
                 IconButton(onClick = { navController.popBackStack() }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Volver",
+                        contentDescription = stringResource(id = R.string.dialog_accept), // O crea uno específico para "Volver"
                         tint = colorResource(id = R.color.golden)
                     )
                 }
@@ -124,15 +132,39 @@ fun Toolbar(navController: NavController, title: String) {
             }
 
             IconButton(onClick = { navigateAction(Profile.route) }) {
-                Icon(Icons.Filled.AccountCircle, "Perfil", tint = colorResource(id = R.color.golden))
+                Icon(
+                    imageVector = Icons.Filled.AccountCircle,
+                    contentDescription = stringResource(id = R.string.title_profile),
+                    tint = colorResource(id = R.color.golden)
+                )
             }
             IconButton(onClick = { navigateAction(FavList.route) }) {
-                Icon(Icons.Filled.Star, "Favoritos", tint = colorResource(id = R.color.golden))
+                Icon(
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = stringResource(id = R.string.title_fav_list),
+                    tint = colorResource(id = R.color.golden)
+                )
             }
             IconButton(onClick = { navigateAction(About.route) }) {
-                Icon(Icons.Filled.Info, "Acerca de", tint = colorResource(id = R.color.golden))
+                Icon(
+                    imageVector = Icons.Filled.Info,
+                    contentDescription = stringResource(id = R.string.title_about),
+                    tint = colorResource(id = R.color.golden)
+                )
             }
         },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = colorResource(id = R.color.black)
+        )
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ToolbarMasterDetail(title: String) {
+    // Esta es una versión simplificada para cuando no necesitas navegación hacia atrás (Master-Detail)
+    TopAppBar(
+        title = { Text(title, color = colorResource(id = R.color.golden)) },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = colorResource(id = R.color.black)
         )

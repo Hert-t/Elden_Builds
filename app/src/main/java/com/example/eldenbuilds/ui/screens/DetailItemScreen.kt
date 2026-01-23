@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -35,6 +36,8 @@ import com.example.eldenbuilds.model.Comment
 import com.example.eldenbuilds.ui.components.EpicActionButton
 import com.example.eldenbuilds.ui.theme.BloodRed
 import com.example.eldenbuilds.ui.theme.RuneBlue
+import com.example.eldenbuilds.R
+import java.text.SimpleDateFormat
 
 data object DetailItem : Screen("detail_item/{buildId}") {
     fun createRoute(buildId: Int) = "detail_item/$buildId"
@@ -54,25 +57,27 @@ fun DetailItemScreenCompact(
     var showDialog by remember { mutableStateOf(false) }
 
     if (build == null) {
-        Scaffold(topBar = { Toolbar(navController, "Error") }) { padding ->
-            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Build no encontrada o eliminada.", color = MaterialTheme.colorScheme.error)
+        Scaffold(topBar = { Toolbar(navController, stringResource(R.string.title_error)) }) { padding ->
+            Box(Modifier
+                .padding(padding)
+                .fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.build_not_found), color = MaterialTheme.colorScheme.error)
             }
         }
         return
     }
 
     Scaffold(topBar = { Toolbar(navController, build.name) }) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+        Column(modifier = Modifier
+            .padding(padding)
+            .fillMaxSize()) {
             DetailItemContent(
                 build = build,
                 isMasterDetail = false,
                 onFavoriteToggle = {
                     if (build.isFavorite) {
-                        // Si ya es favorito, mostramos el diálogo para confirmar la eliminación
                         showDialog = true
                     } else {
-                        // Si no es favorito, lo añadimos directamente
                         build.isFavorite = true
                     }
                 }
@@ -92,6 +97,7 @@ fun DetailItemScreenCompact(
         )
     }
 }
+
 @Composable
 fun DetailItemContent(build: Build, isMasterDetail: Boolean, onFavoriteToggle: () -> Unit) {
     var newComment by remember { mutableStateOf("") }
@@ -100,7 +106,6 @@ fun DetailItemContent(build: Build, isMasterDetail: Boolean, onFavoriteToggle: (
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
-            .padding(top = if (isMasterDetail) 0.dp else 0.dp)
             .verticalScroll(rememberScrollState())
     ) {
         if (!isMasterDetail) {
@@ -113,7 +118,7 @@ fun DetailItemContent(build: Build, isMasterDetail: Boolean, onFavoriteToggle: (
         }
 
         Text(
-            text = "Puntuación de Sensatez: ${build.score}/100",
+            text = "${stringResource(R.string.label_sensatez)}: ${build.score}/100",
             style = MaterialTheme.typography.titleLarge,
             color = if (build.score >= 80) RuneBlue else BloodRed,
             modifier = Modifier.padding(bottom = 16.dp)
@@ -121,27 +126,27 @@ fun DetailItemContent(build: Build, isMasterDetail: Boolean, onFavoriteToggle: (
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
         Text(
-            text = "Arma Principal: ${build.mainWeapon}",
+            text = "${stringResource(R.string.label_main_weapon)}: ${build.mainWeapon}",
             style = MaterialTheme.typography.bodyLarge
         )
         Text(
-            text = "Estadística Principal: ${build.mainStat}",
+            text = "${stringResource(R.string.label_main_stat)}: ${stringResource(build.mainStat) }",
             style = MaterialTheme.typography.bodyLarge
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Descripción de la Build:",
+            text = stringResource(R.string.label_description),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(bottom = 4.dp)
         )
         Text(
-            text = build.description,
+            text = stringResource(build.description),
             style = MaterialTheme.typography.bodyMedium
         )
 
         Spacer(modifier = Modifier.height(24.dp))
         EpicActionButton(
-            text = if (build.isFavorite) "ELIMINAR DE FAVORITOS" else "AÑADIR A FAVORITOS",
+            text = stringResource(if (build.isFavorite) R.string.btn_remove_fav else R.string.btn_add_fav),
             onClick = onFavoriteToggle ,
             modifier = Modifier
                 .fillMaxWidth()
@@ -151,7 +156,7 @@ fun DetailItemContent(build: Build, isMasterDetail: Boolean, onFavoriteToggle: (
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
         Text(
-            text = "Comentarios",
+            text = stringResource(R.string.comments_header),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(bottom = 4.dp)
         )
@@ -159,7 +164,7 @@ fun DetailItemContent(build: Build, isMasterDetail: Boolean, onFavoriteToggle: (
         OutlinedTextField(
             value = newComment,
             onValueChange = { newComment = it },
-            label = { Text("Añade un comentario") },
+            label = { Text(stringResource(R.string.comment_placeholder)) },
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(8.dp))
@@ -178,14 +183,14 @@ fun DetailItemContent(build: Build, isMasterDetail: Boolean, onFavoriteToggle: (
             },
             modifier = Modifier.align(Alignment.End)
         ) {
-            Text("Publicar")
+            Text(stringResource(R.string.btn_publish))
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         if (build.comments.isEmpty()) {
             Text(
-                text = "No hay comentarios todavía. ¡Sé el primero!",
+                text = stringResource(R.string.comment_empty_state),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
@@ -193,11 +198,9 @@ fun DetailItemContent(build: Build, isMasterDetail: Boolean, onFavoriteToggle: (
             )
         } else {
             build.comments.forEach { comment ->
-                Column(modifier = Modifier
-                    .padding(vertical = 8.dp)
-                    .fillMaxWidth()) {
+                Column(modifier = Modifier.padding(vertical = 8.dp).fillMaxWidth()) {
                     Text(
-                        text = "${comment.userId} - ${java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(java.util.Date(comment.timestamp))}",
+                        text = "${comment.userId} - ${SimpleDateFormat("dd/MM/yyyy HH:mm").format(java.util.Date(comment.timestamp))}",
                         style = MaterialTheme.typography.labelSmall
                     )
                     Text(
@@ -211,24 +214,18 @@ fun DetailItemContent(build: Build, isMasterDetail: Boolean, onFavoriteToggle: (
         }
     }
 }
+
 @Composable
-private fun ConfirmationDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
+private fun ConfirmationDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Eliminar favorito") },
-        text = { Text("¿Estás seguro de que quieres eliminar esta build de tus favoritos?") },
+        title = { Text(stringResource(R.string.dialog_delete_fav_title)) },
+        text = { Text(stringResource(R.string.dialog_delete_fav_text)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text("Aceptar")
-            }
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.dialog_accept)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancelar")
-            }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) }
         }
     )
 }

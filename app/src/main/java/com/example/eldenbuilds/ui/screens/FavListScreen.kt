@@ -1,62 +1,41 @@
 package com.example.eldenbuilds.ui.screens
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.eldenbuilds.Toolbar
 import com.example.eldenbuilds.model.Build
 import com.example.eldenbuilds.ui.components.FavoriteItemCard
+import com.example.eldenbuilds.R
 
 data object FavList : Screen("fav_list")
 
 @Composable
-fun FavListScreen(
-    navController: NavController,
-    builds: SnapshotStateList<Build>
-) {
+fun FavListScreen(navController: NavController, builds: SnapshotStateList<Build>) {
     val favoriteBuilds = builds.filter { it.isFavorite }
-
-    // Estados para controlar el diálogo de confirmación
     var showDialog by remember { mutableStateOf(false) }
     var buildToRemove by remember { mutableStateOf<Build?>(null) }
 
-    Scaffold(topBar = { Toolbar(navController, "Mis Builds Favoritas") }) { padding ->
+    Scaffold(topBar = { Toolbar(navController, stringResource(R.string.title_fav_list)) }) { padding ->
         if (favoriteBuilds.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("Aún no tienes builds favoritas.", style = MaterialTheme.typography.bodyLarge)
+            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.fav_empty_state), style = MaterialTheme.typography.bodyLarge)
             }
         } else {
-            LazyColumn(
-                modifier = Modifier.padding(padding).padding(horizontal = 8.dp),
-                contentPadding = PaddingValues(top = 8.dp)
-            ) {
+            LazyColumn(modifier = Modifier.padding(padding).padding(horizontal = 8.dp)) {
                 items(favoriteBuilds) { build ->
                     FavoriteItemCard(
                         build = build,
                         onClick = { navController.navigate(DetailFav.createRoute(build.id)) },
                         onRemoveFavorite = {
-                            // Al pulsar, guardamos la build y mostramos el diálogo
                             buildToRemove = build
                             showDialog = true
                         }
@@ -66,11 +45,10 @@ fun FavListScreen(
         }
     }
 
-    // Muestra el diálogo si showDialog es true
     if (showDialog) {
         ConfirmationDialog(
             onConfirm = {
-                buildToRemove?.let { it.isFavorite = false }
+                buildToRemove?.isFavorite = false
                 showDialog = false
                 buildToRemove = null
             },
@@ -83,23 +61,12 @@ fun FavListScreen(
 }
 
 @Composable
-private fun ConfirmationDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
+private fun ConfirmationDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Eliminar favorito") },
-        text = { Text("¿Estás seguro de que quieres eliminar esta build de tus favoritos?") },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text("Aceptar")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancelar")
-            }
-        }
+        title = { Text(stringResource(R.string.dialog_delete_fav_title)) },
+        text = { Text(stringResource(R.string.dialog_delete_fav_text)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.dialog_accept)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) } }
     )
 }

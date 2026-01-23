@@ -1,14 +1,14 @@
 package com.example.eldenbuilds.model
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
-
+import com.example.eldenbuilds.R
 data class Build(
     val id: Int,
     val name: String,
-    val description: String,
+    val description: Int,
     val score: Int,
     val mainWeapon: String,
-    val mainStat: String,
+    val mainStat: Int,
     var isFavorite: Boolean = false,
     val comments: MutableList<Comment> = mutableStateListOf()
 
@@ -27,26 +27,26 @@ val sampleBuilds: SnapshotStateList<Build> = mutableStateListOf(
     Build(
         id = 1,
         name = "Magia Glintstone",
-        description = "Build enfocada en Inteligencia para hechizos de cristal. Usa el bastón de Carian Regal Scepter.",
+        description = R.string.build_magia_desc,
         score = 92,
         mainWeapon = "Carian Regal Scepter",
-        mainStat = "Inteligencia",
+        mainStat = R.string.stat_int,
     ),
     Build(
         id = 2,
         name = "Sangre de Samurai",
-        description = "Uso intensivo de la Katana Rivers of Blood para causar daño por hemorragia. Requiere destreza y arcana.",
+        description = R.string.build_samurai_desc,
         score = 85,
         mainWeapon = "Rivers of Blood",
-        mainStat = "Destreza/Arcana",
+        mainStat = R.string.stat_dex_arc,
     ),
     Build(
         id = 3,
         name = "Fuerza Pura Colosal",
-        description = "Build pesada con el Colossal Greatsword. Mucha resistencia y fuerza. Lento pero demoledor.",
+        description = R.string.build_fuerza_desc,
         score = 78,
         mainWeapon = "Greatsword",
-        mainStat = "Fuerza",
+        mainStat = R.string.stat_str,
     )
 )
 
