@@ -1,3 +1,57 @@
 <resources>
     <string name="app_name">Elden Builds</string>
+
+    <string name="title_about">Acerca de Elden Builds</string>
+    <string name="title_detail_list">Lista de Builds</string>
+    <string name="title_fav_list">Mis Builds Favoritas</string>
+    <string name="title_profile">Mi Perfil</string>
+    <string name="title_error">Error</string>
+
+    <string name="about_thematic_title">Temática</string>
+    <string name="about_thematic_desc">Aplicación que es una red social para builds del juego Elden Ring.</string>
+    <string name="about_description_title">Descripción</string>
+    <string name="about_description_desc">Es una aplicación en la cual puedes publicar tu Build (armas y estadísticas). La aplicación calcula una \'Puntuación de Sensatez\' y la publica para que otros usuarios puedan comentarla y sugerir mejoras.</string>
+    <string name="about_version_title">Versión de la App</string>
+    <string name="about_version_val">Elden Builds 1.0 (Compose)</string>
+
+    <string name="build_not_found">Build no encontrada o eliminada.</string>
+    <string name="build_fav_not_found">Build favorita no encontrada.</string>
+    <string name="label_score">Puntuación</string>
+    <string name="label_sensatez">Sensatez</string>
+    <string name="label_main_weapon">Arma Principal</string>
+    <string name="label_main_stat">Stat Principal</string>
+    <string name="label_description">Descripción</string>
+    <string name="btn_add_fav">AÑADIR A FAVORITOS</string>
+    <string name="btn_remove_fav">ELIMINAR DE FAVORITOS</string>
+
+    <string name="comments_header">Comentarios</string>
+    <string name="comment_placeholder">Añade un comentario</string>
+    <string name="comment_empty_state">No hay comentarios todavía. ¡Sé el primero!</string>
+    <string name="btn_publish">Publicar</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="dialog_add_comment">Añadir Comentario</string>
+    <string name="dialog_comment_label">Tu comentario</string>
+
+    <string name="search_placeholder">Buscar build por nombre...</string>
+    <string name="search_placeholder_short">Buscar...</string>
+    <string name="empty_list">No hay builds disponibles.</string>
+    <string name="no_results">No se encontraron resultados.</string>
+    <string name="master_detail_empty">Selecciona una Build de la lista.</string>
+    <string name="fav_empty_state">Aún no tienes builds favoritas.</string>
+
+    <string name="dialog_delete_fav_title">Eliminar favorito</string>
+    <string name="dialog_delete_fav_text">¿Estás seguro de que quieres eliminar esta build de tus favoritos?</string>
+    <string name="dialog_accept">Aceptar</string>
+
+    <string name="profile_guest">Inicia Sesión para Comentar</string>
+    <string name="btn_logout">CERRAR SESIÓN</string>
+    <string name="btn_login">INICIAR SESIÓN</string>
+
+    <string name="build_magia_desc">Build enfocada en Inteligencia para hechizos de cristal. Usa el bastón de Carian Regal Scepter.</string>
+    <string name="build_samurai_desc">Uso intensivo de la Katana Rivers of Blood para causar daño por hemorragia. Requiere destreza y arcana.</string>
+    <string name="build_fuerza_desc">Build pesada con el Colossal Greatsword. Mucha resistencia y fuerza. Lento pero demoledor.</string>
+
+    <string name="stat_int">Inteligencia</string>
+    <string name="stat_dex_arc">Destreza/Arcana</string>
+    <string name="stat_str">Fuerza</string>
 </resources>

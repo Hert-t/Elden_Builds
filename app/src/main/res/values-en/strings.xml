@@ -1,0 +1,57 @@
+<resources>
+    <string name="app_name">Elden Builds</string>
+
+    <string name="title_about">About Elden Builds</string>
+    <string name="title_detail_list">Build List</string>
+    <string name="title_fav_list">My Favorite Builds</string>
+    <string name="title_profile">My Profile</string>
+    <string name="title_error">Error</string>
+
+    <string name="about_thematic_title">Theme</string>
+    <string name="about_thematic_desc">A social network application for Elden Ring builds.</string>
+    <string name="about_description_title">Description</string>
+    <string name="about_description_desc">An app where you can publish your Build (weapons and stats). The app calculates a \'Sanity Score\' and publishes it so other users can comment and suggest improvements.</string>
+    <string name="about_version_title">App Version</string>
+    <string name="about_version_val">Elden Builds 1.0 (Compose)</string>
+
+    <string name="build_not_found">Build not found or deleted.</string>
+    <string name="build_fav_not_found">Favorite build not found.</string>
+    <string name="label_score">Score</string>
+    <string name="label_sensatez">Sanity</string>
+    <string name="label_main_weapon">Primary Weapon</string>
+    <string name="label_main_stat">Main Stat</string>
+    <string name="label_description">Description</string>
+    <string name="btn_add_fav">ADD TO FAVORITES</string>
+    <string name="btn_remove_fav">REMOVE FROM FAVORITES</string>
+
+    <string name="comments_header">Comments</string>
+    <string name="comment_placeholder">Add a comment</string>
+    <string name="comment_empty_state">No comments yet. Be the first!</string>
+    <string name="btn_publish">Publish</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="dialog_add_comment">Add Comment</string>
+    <string name="dialog_comment_label">Your comment</string>
+
+    <string name="search_placeholder">Search build by name...</string>
+    <string name="search_placeholder_short">Search...</string>
+    <string name="empty_list">No builds available.</string>
+    <string name="no_results">No results found.</string>
+    <string name="master_detail_empty">Select a build from the list.</string>
+    <string name="fav_empty_state">You don\'t have any favorite builds yet.</string>
+
+    <string name="dialog_delete_fav_title">Remove Favorite</string>
+    <string name="dialog_delete_fav_text">Are you sure you want to remove this build from your favorites?</string>
+    <string name="dialog_accept">Accept</string>
+
+    <string name="profile_guest">Log in to Comment</string>
+    <string name="btn_logout">LOG OUT</string>
+    <string name="btn_login">LOG IN</string>
+
+    <string name="build_magia_desc">Intelligence-focused build for crystal sorceries. Uses the Carian Regal Scepter.</string>
+    <string name="build_samurai_desc">Heavy use of the Rivers of Blood Katana to inflict bleed damage. Requires Dexterity and Arcane.</string>
+    <string name="build_fuerza_desc">Heavy build featuring the Colossal Greatsword. High Endurance and Strength. Slow but devastating.</string>
+
+    <string name="stat_int">Intelligence</string>
+    <string name="stat_dex_arc">Dexterity/Arcane</string>
+    <string name="stat_str">Strength</string>
+</resources>

@@ -1,5 +1,6 @@
 package com.example.eldenbuilds.ui.components
 
+import com.example.eldenbuilds.R
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.eldenbuilds.model.Comment
 import java.text.SimpleDateFormat
@@ -55,35 +57,24 @@ fun CommentItem(comment: Comment) {
 @Composable
 fun CommentDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var commentText by remember { mutableStateOf("") }
-
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Añadir Comentario") },
+        title = { Text(stringResource(R.string.dialog_add_comment)) },
         text = {
             OutlinedTextField(
                 value = commentText,
                 onValueChange = { commentText = it },
-                label = { Text("Tu comentario") },
-                maxLines = 4,
-                modifier = Modifier
-                    .height(120.dp)
-                    .fillMaxWidth()
+                label = { Text(stringResource(R.string.dialog_comment_label)) },
+                modifier = Modifier.height(120.dp).fillMaxWidth()
             )
         },
         confirmButton = {
-            Button(
-                onClick = {
-                    onConfirm(commentText)
-                },
-                enabled = commentText.isNotBlank()
-            ) {
-                Text("Publicar")
+            Button(onClick = { onConfirm(commentText) }, enabled = commentText.isNotBlank()) {
+                Text(stringResource(R.string.btn_publish))
             }
         },
         dismissButton = {
-            Button(onClick = onDismiss) {
-                Text("Cancelar")
-            }
+            Button(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) }
         }
     )
 }

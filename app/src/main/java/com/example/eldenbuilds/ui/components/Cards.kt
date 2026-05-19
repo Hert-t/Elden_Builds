@@ -20,7 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.eldenbuilds.R
 import com.example.eldenbuilds.model.Build
 import com.example.eldenbuilds.ui.theme.BloodRed
 
@@ -38,7 +40,7 @@ fun BuildItemCardMaster(
             .padding(vertical = 4.dp)
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = cardColor),
-        elevation = CardDefaults.cardElevation(if (isSelected) 4.dp else 1.dp)
+        elevation = CardDefaults.cardElevation(if (isSelected) 8.dp else 2.dp)
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -52,14 +54,14 @@ fun BuildItemCardMaster(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "Score: ${build.score}/100",
+                    text = "${stringResource(R.string.label_score)}: ${build.score}/100",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
             IconButton(onClick = onFavoriteToggle) {
                 Icon(
                     imageVector = if (build.isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                    contentDescription = "Favorito",
+                    contentDescription = stringResource(if (build.isFavorite) R.string.btn_remove_fav else R.string.btn_add_fav),
                     tint = if (build.isFavorite) MaterialTheme.colorScheme.primary else Color.Gray
                 )
             }
@@ -76,31 +78,36 @@ fun BuildItemCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .padding(vertical = 8.dp)
             .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        elevation = CardDefaults.cardElevation(2.dp)
+        elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = build.name,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "Stat principal: ${build.mainStat}",
+                    text = "${stringResource(R.string.label_main_stat)}: ${stringResource(build.mainStat)}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = "${stringResource(R.string.label_score)}: ${build.score}/100",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
             IconButton(onClick = onFavoriteToggle) {
                 Icon(
                     imageVector = if (build.isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                    contentDescription = "Favorito",
+                    contentDescription = stringResource(if (build.isFavorite) R.string.btn_remove_fav else R.string.btn_add_fav),
                     tint = if (build.isFavorite) MaterialTheme.colorScheme.primary else Color.Gray
                 )
             }
@@ -134,14 +141,14 @@ fun FavoriteItemCard(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "Puntuación: ${build.score}/100",
+                    text = "${stringResource(R.string.label_score)}: ${build.score}/100",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
             IconButton(onClick = onRemoveFavorite) {
                 Icon(
                     imageVector = Icons.Filled.Delete,
-                    contentDescription = "Eliminar de Favoritos",
+                    contentDescription = stringResource(R.string.btn_remove_fav),
                     tint = BloodRed
                 )
             }
