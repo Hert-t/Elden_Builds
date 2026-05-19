@@ -141,7 +141,7 @@ fun App(
                 arguments = listOf(navArgument("buildId") { type = NavType.IntType })
             ) { backStackEntry ->
                 val buildId = backStackEntry.arguments?.getInt("buildId") ?: return@composable
-                DetailFavScreen(buildId, navController, builds, buildRepository, userSettings)
+                DetailFavScreen(buildId, navController, builds, buildRepository)
             }
         }
 
@@ -159,10 +159,14 @@ fun App(
 }
 
 @Composable
-fun DetailFavScreen(x0: Int, x1: NavHostController, x2: SnapshotStateList<Build>) {
-    // Aquí podrías implementar la pantalla de detalle para favoritos o reusar DetailItemScreenCompact
-    // Por ahora se deja el TODO como en el original
-    TODO("Not yet implemented")
+fun DetailFavScreen(
+    buildId: Int,
+    navController: NavHostController,
+    builds: SnapshotStateList<Build>,
+    buildRepository: BuildRepository
+) {
+    // Reutilizamos DetailItemScreenCompact para mostrar el detalle del favorito
+    DetailItemScreenCompact(buildId, navController, builds, buildRepository)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -177,7 +181,7 @@ fun Toolbar(navController: NavController, title: String) {
                 IconButton(onClick = { navController.popBackStack() }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(id = R.string.dialog_accept), // O crea uno específico para "Volver"
+                        contentDescription = stringResource(id = R.string.dialog_accept),
                         tint = colorResource(id = R.color.golden)
                     )
                 }
@@ -214,18 +218,6 @@ fun Toolbar(navController: NavController, title: String) {
                 )
             }
         },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = colorResource(id = R.color.black)
-        )
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun ToolbarMasterDetail(title: String) {
-    // Esta es una versión simplificada para cuando no necesitas navegación hacia atrás (Master-Detail)
-    TopAppBar(
-        title = { Text(title, color = colorResource(id = R.color.golden)) },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = colorResource(id = R.color.black)
         )

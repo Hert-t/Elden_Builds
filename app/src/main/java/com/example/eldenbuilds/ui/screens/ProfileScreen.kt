@@ -34,7 +34,6 @@ import com.example.eldenbuilds.Toolbar
 import com.example.eldenbuilds.data.ThemeMode
 import com.example.eldenbuilds.data.UserPreferencesRepository
 import com.example.eldenbuilds.data.UserSettings
-import com.example.eldenbuilds.model.AppState
 import com.example.eldenbuilds.ui.components.EpicActionButton
 import kotlinx.coroutines.launch
 
@@ -86,7 +85,7 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "Tema de la aplicacion",
+                text = "Tema de la aplicación",
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.align(Alignment.Start)
             )
@@ -108,11 +107,7 @@ fun ProfileScreen(
                 ) {
                     RadioButton(
                         selected = userSettings.themeMode == mode,
-                        onClick = {
-                            scope.launch {
-                                userPreferencesRepository.saveThemeMode(mode)
-                            }
-                        }
+                        onClick = null // Handled by Row for better accessibility
                     )
                     Text(text = mode.label, style = MaterialTheme.typography.bodyLarge)
                 }
@@ -120,15 +115,13 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
             EpicActionButton(
-                text = "GUARDAR CONFIGURACION",
+                text = "GUARDAR CONFIGURACIÓN",
                 onClick = {
                     scope.launch {
                         userPreferencesRepository.saveUserName(userName.trim())
-                        AppState.userName = userName.trim().ifBlank { "Invasor Anonimo" }
-                        AppState.isLoggedIn = true
                     }
                 },
-                modifier = Modifier.fillMaxWidth().height(48.dp)
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }

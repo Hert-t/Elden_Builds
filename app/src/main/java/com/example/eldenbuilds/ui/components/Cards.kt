@@ -96,7 +96,7 @@ fun BuildItemCard(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "${stringResource(R.string.label_main_stat)}: ${stringResource(build.mainStat)}",
+                    text = "${stringResource(R.string.label_main_stat)}: ${build.mainStat}",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
