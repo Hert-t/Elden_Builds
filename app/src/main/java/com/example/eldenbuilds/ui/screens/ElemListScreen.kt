@@ -29,18 +29,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import android.widget.Toast
+import com.example.eldenbuilds.data.BuildRepository
+import com.example.eldenbuilds.data.UserSettings
 import com.example.eldenbuilds.Toolbar
 import com.example.eldenbuilds.model.AppState
 import com.example.eldenbuilds.model.Build
-import com.example.eldenbuilds.model.Comment
 import com.example.eldenbuilds.ui.components.BuildItemCard
 import com.example.eldenbuilds.ui.components.BuildItemCardMaster
 import com.example.eldenbuilds.ui.components.CommentDialog
@@ -48,7 +52,7 @@ import com.example.eldenbuilds.ui.components.CommentItem
 import com.example.eldenbuilds.ui.components.ToolbarMasterDetail
 import com.example.eldenbuilds.ui.theme.RuneBlue
 import com.example.eldenbuilds.ui.utils.ScreenSize
-import java.util.Date
+import kotlinx.coroutines.launch
 
 data object ElemList : Screen("elem_list")
 
@@ -56,7 +60,8 @@ data object ElemList : Screen("elem_list")
 fun ElemListScreen(
     navController: NavController,
     builds: SnapshotStateList<Build>,
-    screenSize: ScreenSize
+    screenSize: ScreenSize,
+    buildRepository: BuildRepository
 ) {
     // --- INICIO DE LÓGICA DE BÚSQUEDA ---
     var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -94,7 +99,8 @@ fun ElemListScreen(
             navController = navController,
             builds = filteredBuilds,
             searchQuery = searchQuery,
-            onSearchQueryChange = { newQuery -> searchQuery = newQuery }
+            onSearchQueryChange = { newQuery -> searchQuery = newQuery },
+            buildRepository = buildRepository
         )
     } else {
         // Pasamos la lista filtrada y los callbacks para la búsqueda a la vista Master-Detail
@@ -103,7 +109,8 @@ fun ElemListScreen(
             searchQuery = searchQuery,
             onSearchQueryChange = { newQuery -> searchQuery = newQuery },
             selectedBuildId = selectedIdState.intValue,
-            onBuildSelected = { buildId -> selectedIdState.intValue = buildId }
+            onBuildSelected = { buildId -> selectedIdState.intValue = buildId },
+            buildRepository = buildRepository
         )
     }
 }
@@ -113,8 +120,12 @@ fun ElemListScreenCompact(
     navController: NavController,
     builds: List<Build>, // Se cambia a List para aceptar la lista filtrada
     searchQuery: String,
-    onSearchQueryChange: (String) -> Unit
+    onSearchQueryChange: (String) -> Unit,
+    buildRepository: BuildRepository
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
     Scaffold(topBar = { Toolbar(navController, "Lista de Builds") }) { padding ->
         // Usamos una Column para apilar la barra de búsqueda y la lista
         Column(modifier = Modifier.padding(padding)) {
@@ -164,7 +175,16 @@ fun ElemListScreenCompact(
                         BuildItemCard(
                             build = build,
                             onClick = { navController.navigate(DetailItem.createRoute(build.id)) },
-                            onFavoriteToggle = { build.isFavorite = !build.isFavorite }
+                            onFavoriteToggle = {
+                                scope.launch {
+                                    if (build.isFavorite) {
+                                        Toast.makeText(context, "Esta build ya esta guardada como favorita.", Toast.LENGTH_SHORT).show()
+                                    } else if (buildRepository.saveFavorite(build)) {
+                                        build.isFavorite = true
+                                        Toast.makeText(context, "Build guardada en favoritos.", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            }
                         )
                     }
                 }
@@ -179,9 +199,22 @@ fun ElemListScreenMasterDetail(
     searchQuery: String, // <<-- NUEVO
     onSearchQueryChange: (String) -> Unit, // <<-- NUEVO
     selectedBuildId: Int,
-    onBuildSelected: (Int) -> Unit
+    onBuildSelected: (Int) -> Unit,
+    buildRepository: BuildRepository
 ) {
     val buildDetail = builds.find { it.id == selectedBuildId } ?: builds.firstOrNull()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val saveFavorite: (Build) -> Unit = { build ->
+        scope.launch {
+            if (build.isFavorite) {
+                Toast.makeText(context, "Esta build ya esta guardada como favorita.", Toast.LENGTH_SHORT).show()
+            } else if (buildRepository.saveFavorite(build)) {
+                build.isFavorite = true
+                Toast.makeText(context, "Build guardada en favoritos.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     Scaffold(topBar = { ToolbarMasterDetail("Elden Builds") }) { padding ->
         Row(modifier = Modifier
@@ -228,7 +261,7 @@ fun ElemListScreenMasterDetail(
                             build = build,
                             isSelected = build.id == selectedBuildId,
                             onClick = { onBuildSelected(build.id) },
-                            onFavoriteToggle = { build.isFavorite = !build.isFavorite }
+                            onFavoriteToggle = { saveFavorite(build) }
                         )
                     }
                 }
@@ -245,7 +278,7 @@ fun ElemListScreenMasterDetail(
                     DetailItemContent(
                         build = buildDetail,
                         isMasterDetail = true,
-                        onFavoriteToggle = { buildDetail.isFavorite = !buildDetail.isFavorite }
+                        onFavoriteToggle = { saveFavorite(buildDetail) }
                     )
                 } else {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -265,10 +298,13 @@ fun ElemListScreenMasterDetail(
 fun DetailFavScreen(
     buildId: Int,
     navController: NavController,
-    builds: SnapshotStateList<Build>
+    builds: SnapshotStateList<Build>,
+    buildRepository: BuildRepository,
+    userSettings: UserSettings
 ) {
     val build = builds.find { it.id == buildId }
     var showDialog by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     if (build == null) {
         Scaffold(topBar = { Toolbar(navController, "Error") }) { padding ->
@@ -298,40 +334,73 @@ fun DetailFavScreen(
             }
         }
     ) { padding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .padding(padding)
                 .padding(horizontal = 16.dp)
-                .fillMaxSize()
+                .fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 96.dp)
         ) {
-            Text(
-                text = "Puntuación: ${build.score}/100",
-                style = MaterialTheme.typography.headlineSmall,
-                color = RuneBlue,
-                modifier = Modifier.padding(top = 16.dp, bottom = 16.dp)
-            )
-            Text("Comentarios (${build.comments.size})", style = MaterialTheme.typography.titleMedium)
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
-                items(build.comments) { comment ->
-                    CommentItem(comment)
+            item {
+                Text(
+                    text = build.name,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
+                )
+                Text(
+                    text = "Puntuacion: ${build.score}/100",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = RuneBlue,
+                    modifier = Modifier.padding(bottom = 16.dp)
+                )
+
+                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                Text("Arma Principal: ${build.mainWeapon}", style = MaterialTheme.typography.bodyLarge)
+                Text("Estadistica Principal: ${build.mainStat}", style = MaterialTheme.typography.bodyLarge)
+                Text("Categoria: ${build.category}", style = MaterialTheme.typography.bodyLarge)
+                Text("Peso: ${build.weight ?: "Sin datos"}", style = MaterialTheme.typography.bodyLarge)
+                Text("Ataque: ${build.attackPower}", style = MaterialTheme.typography.bodyLarge)
+
+                Text(
+                    text = "Descripcion:",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 16.dp, bottom = 4.dp)
+                )
+                Text(
+                    text = build.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(bottom = 24.dp)
+                )
+
+                Text("Comentarios (${build.comments.size})", style = MaterialTheme.typography.titleMedium)
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                if (build.comments.isEmpty()) {
+                    Text(
+                        text = "No hay comentarios todavia.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    )
                 }
+            }
+            items(build.comments) { comment ->
+                CommentItem(comment)
             }
         }
     }
-
     if (showDialog) {
         CommentDialog(
             onDismiss = { showDialog = false },
             onConfirm = { commentContent ->
-                val newComment = Comment(
-                    id = (0..99999).random(),
-                    userId = AppState.userName,
-                    content = commentContent,
-                    timestamp = Date().time
-                )
-                build.comments.add(newComment)
-                showDialog = false
+                scope.launch {
+                    val newComment = buildRepository.addComment(
+                        build = build,
+                        userName = userSettings.userName,
+                        content = commentContent.trim()
+                    )
+                    build.comments.add(0, newComment)
+                    showDialog = false
+                }
             }
         )
     }

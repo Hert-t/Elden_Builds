@@ -15,24 +15,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.eldenbuilds.data.BuildRepository
 import com.example.eldenbuilds.Toolbar
 import com.example.eldenbuilds.model.Build
 import com.example.eldenbuilds.ui.components.FavoriteItemCard
+import kotlinx.coroutines.launch
 
 data object FavList : Screen("fav_list")
 
 @Composable
 fun FavListScreen(
     navController: NavController,
-    builds: SnapshotStateList<Build>
+    builds: SnapshotStateList<Build>,
+    buildRepository: BuildRepository
 ) {
     val favoriteBuilds = builds.filter { it.isFavorite }
+    val scope = rememberCoroutineScope()
 
     // Estados para controlar el diálogo de confirmación
     var showDialog by remember { mutableStateOf(false) }
@@ -70,9 +75,14 @@ fun FavListScreen(
     if (showDialog) {
         ConfirmationDialog(
             onConfirm = {
-                buildToRemove?.let { it.isFavorite = false }
-                showDialog = false
-                buildToRemove = null
+                buildToRemove?.let { build ->
+                    scope.launch {
+                        buildRepository.deleteFavorite(build)
+                        build.isFavorite = false
+                        showDialog = false
+                        buildToRemove = null
+                    }
+                }
             },
             onDismiss = {
                 showDialog = false

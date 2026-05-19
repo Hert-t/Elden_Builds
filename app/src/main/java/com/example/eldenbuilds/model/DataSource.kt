@@ -1,19 +1,58 @@
 package com.example.eldenbuilds.model
+
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 
-data class Build(
+class Build(
     val id: Int,
+    val apiId: String,
     val name: String,
     val description: String,
     val score: Int,
     val mainWeapon: String,
     val mainStat: String,
-    var isFavorite: Boolean = false,
+    val category: String = "Build",
+    val weight: Double? = null,
+    val attackPower: String = "Sin datos",
+    val imageUrl: String? = null,
+    isFavorite: Boolean = false,
     val comments: MutableList<Comment> = mutableStateListOf()
+) {
+    var isFavorite by mutableStateOf(isFavorite)
 
-)
-
+    fun copy(
+        id: Int = this.id,
+        apiId: String = this.apiId,
+        name: String = this.name,
+        description: String = this.description,
+        score: Int = this.score,
+        mainWeapon: String = this.mainWeapon,
+        mainStat: String = this.mainStat,
+        category: String = this.category,
+        weight: Double? = this.weight,
+        attackPower: String = this.attackPower,
+        imageUrl: String? = this.imageUrl,
+        isFavorite: Boolean = this.isFavorite,
+        comments: MutableList<Comment> = this.comments
+    ) = Build(
+        id = id,
+        apiId = apiId,
+        name = name,
+        description = description,
+        score = score,
+        mainWeapon = mainWeapon,
+        mainStat = mainStat,
+        category = category,
+        weight = weight,
+        attackPower = attackPower,
+        imageUrl = imageUrl,
+        isFavorite = isFavorite,
+        comments = comments
+    )
+}
 
 data class Comment(
     val id: Int,
@@ -23,34 +62,8 @@ data class Comment(
 )
 
 
-val sampleBuilds: SnapshotStateList<Build> = mutableStateListOf(
-    Build(
-        id = 1,
-        name = "Magia Glintstone",
-        description = "Build enfocada en Inteligencia para hechizos de cristal. Usa el bastón de Carian Regal Scepter.",
-        score = 92,
-        mainWeapon = "Carian Regal Scepter",
-        mainStat = "Inteligencia",
-    ),
-    Build(
-        id = 2,
-        name = "Sangre de Samurai",
-        description = "Uso intensivo de la Katana Rivers of Blood para causar daño por hemorragia. Requiere destreza y arcana.",
-        score = 85,
-        mainWeapon = "Rivers of Blood",
-        mainStat = "Destreza/Arcana",
-    ),
-    Build(
-        id = 3,
-        name = "Fuerza Pura Colosal",
-        description = "Build pesada con el Colossal Greatsword. Mucha resistencia y fuerza. Lento pero demoledor.",
-        score = 78,
-        mainWeapon = "Greatsword",
-        mainStat = "Fuerza",
-    )
-)
 
 object AppState {
     var isLoggedIn: Boolean = false
-    var userName: String = "Invasor Anónimo"
+    var userName: String = "Invasor Anonimo"
 }

@@ -23,3 +23,14 @@ val DarkColorScheme = androidx.compose.material3.darkColorScheme(
     secondary = SecondaryDark,
     error = ErrorRed,
 )
+
+val LightColorScheme = androidx.compose.material3.lightColorScheme(
+    primary = PrimaryGolden,
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFFFE08A),
+    background = Color(0xFFFFFBF2),
+    surface = Color(0xFFFFF4D7),
+    onSurface = Color(0xFF211A10),
+    secondary = Color(0xFF775A16),
+    error = BloodRed,
+)

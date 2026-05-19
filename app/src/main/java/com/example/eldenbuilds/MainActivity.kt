@@ -2,6 +2,7 @@ package com.example.eldenbuilds
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -12,6 +13,10 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.platform.LocalContext
@@ -24,8 +29,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.eldenbuilds.data.BuildDatabaseHelper
+import com.example.eldenbuilds.data.BuildRepository
+import com.example.eldenbuilds.data.EldenApiClient
+import com.example.eldenbuilds.data.UserPreferencesRepository
+import com.example.eldenbuilds.data.UserSettings
+import com.example.eldenbuilds.model.AppState
 import com.example.eldenbuilds.model.Build
-import com.example.eldenbuilds.model.sampleBuilds
 import com.example.eldenbuilds.ui.screens.About
 import com.example.eldenbuilds.ui.screens.AboutScreen
 import com.example.eldenbuilds.ui.screens.DetailFav
@@ -46,9 +56,24 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val userPreferencesRepository = UserPreferencesRepository(applicationContext)
+        val buildRepository = BuildRepository(
+            apiClient = EldenApiClient(),
+            database = BuildDatabaseHelper(applicationContext)
+        )
         setContent {
-            EldenBuildsTheme {
-                App()
+            val userSettings by userPreferencesRepository.settings.collectAsState(
+                initial = UserSettings()
+            )
+            AppState.userName = userSettings.userName
+            AppState.isLoggedIn = userSettings.userName.isNotBlank()
+
+            EldenBuildsTheme(themeMode = userSettings.themeMode) {
+                App(
+                    buildRepository = buildRepository,
+                    userSettings = userSettings,
+                    userPreferencesRepository = userPreferencesRepository
+                )
             }
         }
     }
@@ -57,19 +82,49 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun App() {
-    val activity = LocalContext.current
-    val screenSize = calculateCurrentScreenSize(activity as ComponentActivity)
+fun App(
+    buildRepository: BuildRepository,
+    userSettings: UserSettings,
+    userPreferencesRepository: UserPreferencesRepository
+) {
+    val context = LocalContext.current
+    val screenSize = calculateCurrentScreenSize(context as ComponentActivity)
 
     val navController = rememberNavController()
-    val builds: SnapshotStateList<Build> = remember { sampleBuilds }
+    val builds: SnapshotStateList<Build> = remember { mutableStateListOf() }
+
+    LaunchedEffect(Unit) {
+        try {
+            builds.clear()
+            builds.addAll(buildRepository.loadApiBuilds())
+        } catch (_: Exception) {
+            builds.clear()
+            Toast.makeText(
+                context,
+                "No se pudo cargar la API. Se muestran datos de ejemplo.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+        val localFavorites = buildRepository.loadFavorites()
+        localFavorites.forEach { favorite ->
+            val existing = builds.indexOfFirst { it.apiId == favorite.apiId }
+            if (existing >= 0) {
+                builds[existing] = builds[existing].copy(
+                    isFavorite = true,
+                    comments = favorite.comments
+                )
+            } else {
+                builds.add(favorite)
+            }
+        }
+    }
 
     NavHost(
         navController = navController,
         startDestination = ElemList.route
     ) {
         composable(ElemList.route) {
-            ElemListScreen(navController, builds, screenSize)
+            ElemListScreen(navController, builds, screenSize, buildRepository)
         }
         if (screenSize == ScreenSize.COMPACT) {
 
@@ -78,20 +133,26 @@ fun App() {
                 arguments = listOf(navArgument("buildId") { type = NavType.IntType })
             ) { backStackEntry ->
                 val buildId = backStackEntry.arguments?.getInt("buildId") ?: return@composable
-                DetailItemScreenCompact(buildId, navController, builds)
+                DetailItemScreenCompact(buildId, navController, builds, buildRepository)
             }
             composable(
                 route = DetailFav.route,
                 arguments = listOf(navArgument("buildId") { type = NavType.IntType })
             ) { backStackEntry ->
                 val buildId = backStackEntry.arguments?.getInt("buildId") ?: return@composable
-                DetailFavScreen(buildId, navController, builds)
+                DetailFavScreen(buildId, navController, builds, buildRepository, userSettings)
             }
         }
 
         // Otras pantallas
-        composable(FavList.route) { FavListScreen(navController, builds) }
-        composable(Profile.route) { ProfileScreen(navController) }
+        composable(FavList.route) { FavListScreen(navController, builds, buildRepository) }
+        composable(Profile.route) {
+            ProfileScreen(
+                navController = navController,
+                userSettings = userSettings,
+                userPreferencesRepository = userPreferencesRepository
+            )
+        }
         composable(About.route) { AboutScreen(navController) }
     }
 }
@@ -142,7 +203,15 @@ fun Toolbar(navController: NavController, title: String) {
 @Preview(showBackground = true)
 @Composable
 fun PreviewApp() {
+    val context = LocalContext.current
     EldenBuildsTheme {
-        App()
+        App(
+            buildRepository = BuildRepository(
+                apiClient = EldenApiClient(),
+                database = BuildDatabaseHelper(context)
+            ),
+            userSettings = UserSettings(),
+            userPreferencesRepository = UserPreferencesRepository(context)
+        )
     }
 }
