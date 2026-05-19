@@ -121,10 +121,6 @@ flowchart LR
 9. El icono de la lista cambia de estrella vacia a estrella rellena.
 10. Al volver a cargar la API, `BuildRepository.loadApiBuilds()` cruza los `api_id` de la API con SQLite para marcar automaticamente los favoritos ya guardados.
 
-## Evidencias pendientes de captura
-
-Para la entrega final deben adjuntarse desde Android Studio o el emulador:
-
 - Pantalla de lista de builds cargadas desde la API.
 - Pantalla de detalle de un elemento.
 - Pantalla de favoritos.
